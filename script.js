@@ -236,7 +236,7 @@ const image = src => new Promise((ok, ko) => {
         sx = g * (1 + o);
         sy = g * (1 - o);
       }
-      if (c === prise?.c) sx = sy = 1.15;
+      if (c === prise?.c) sx = sy = prise.jeter ? .6 : 1.15;
       sortie.save();
       sortie.translate(b.x, b.y);
       sortie.rotate(c.r);
@@ -277,7 +277,7 @@ const image = src => new Promise((ok, ko) => {
     const libre = PLACES[k].find(([x, y]) => !collees.some(c => Math.hypot(c.x - x, c.y - y) < .25));
     const [x, y] = libre || [(Math.random() - .5) * 1.5, (Math.random() - .5) * 1.8];
     collees.push({ k, x, y, r: (Math.random() - .5) * .4, s: .85 + Math.random() * .35, ne: performance.now() });
-    etat.textContent = 'Déplacez-le du doigt. Lâchez-le à côté de l’objet pour l’enlever.';
+    etat.textContent = 'Déplacez-le du doigt, ou glissez-le dans la corbeille.';
     navigator.vibrate?.(8);
     rafraichir();
   }));
@@ -293,12 +293,26 @@ const image = src => new Promise((ok, ko) => {
       if (Math.hypot(b.x - x, b.y - y) < Math.max(b.t * .4, 40)) return collees[i];
     }
   };
+  const corbeille = $('.corbeille');
+  const surCorbeille = e => {
+    const r = corbeille.getBoundingClientRect();
+    return e.clientX > r.left - 14 && e.clientX < r.right + 30 && e.clientY > r.top - 30 && e.clientY < r.bottom + 10;
+  };
+  // Sans glisser (clavier, simple toucher) : la corbeille enlève le dernier élément
+  corbeille.addEventListener('click', () => {
+    etat.textContent = collees.pop() ? 'Dernier élément enlevé.' : 'Il n’y a plus rien à enlever.';
+    rafraichir();
+  });
+  toile.addEventListener('click', e => { if (!aBouge && surCorbeille(e)) corbeille.click(); });
+  let aBouge = false;
+
   toile.addEventListener('touchstart', e => { if (sous(point(e.touches[0]))) e.preventDefault(); }, { passive: false });
   toile.addEventListener('pointerdown', e => {
+    aBouge = false;
     const p = point(e), c = sous(p);
-    if (!c) return;
+    if (!c || prise) return;
     const b = boite(c);
-    prise = { c, dx: b.x - p[0], dy: b.y - p[1] };
+    prise = { c, dx: b.x - p[0], dy: b.y - p[1], x: c.x, y: c.y, jeter: false };
     collees.push(...collees.splice(collees.indexOf(c), 1));
     toile.setPointerCapture(e.pointerId);
     rafraichir();
@@ -312,25 +326,29 @@ const image = src => new Promise((ok, ko) => {
     const [x, y, u] = VISAGE[forme];
     prise.c.x = (p[0] + prise.dx - x) / u;
     prise.c.y = (p[1] + prise.dy - y) / u;
+    aBouge = true;
+    prise.jeter = surCorbeille(e);
+    corbeille.classList.toggle('ouverte', prise.jeter);
     rafraichir();
   });
-  const poser = () => {
+  const poser = annule => {
     if (!prise) return;
-    const { c } = prise, b = boite(c);
+    const { c, x, y, jeter } = prise, b = boite(c);
     prise = null;
+    corbeille.classList.remove('ouverte');
     const dedans = courante?.plein ? courante.plein(b.x, b.y) : b.x > 60 && b.x < 660 && b.y > 30 && b.y < 690;
-    if (dedans) c.ne = performance.now() - 150;
-    else collees.splice(collees.indexOf(c), 1);
+    if (jeter && !annule) {
+      collees.splice(collees.indexOf(c), 1);
+      etat.textContent = 'À la corbeille !';
+      navigator.vibrate?.(12);
+    } else {
+      if (annule || !dedans) Object.assign(c, { x, y }); // lâché dans le vide : il revient à sa place
+      c.ne = performance.now() - 150;
+    }
     rafraichir();
   };
-  toile.addEventListener('pointerup', poser);
-  toile.addEventListener('pointercancel', poser);
-
-  $('#vider').addEventListener('click', () => {
-    collees = [];
-    etat.textContent = 'Tout est propre. Touchez un élément pour le coller.';
-    rafraichir();
-  });
+  toile.addEventListener('pointerup', () => poser(false));
+  toile.addEventListener('pointercancel', () => poser(true));
 
   $('#garder').addEventListener('click', async () => {
     try {
