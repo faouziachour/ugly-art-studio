@@ -58,7 +58,7 @@ const image = src => new Promise((ok, ko) => {
 
   const animer = t => {
     requestAnimationFrame(animer);
-    if (!visible) return;
+    if (!visible || !largeur) return; // largeur nulle : page pas encore affichée
     const milieu = piste.scrollLeft + piste.clientWidth / 2;
     const pos = borne((milieu - centres[0]) / largeur, 0, produits.length - 1);
     const a = Math.floor(pos), b = Math.min(a + 1, produits.length - 1), f = pos - a;

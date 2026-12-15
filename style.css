@@ -83,13 +83,22 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .actions button { min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 
 /* ---------- Pied ---------- */
-.pied { background: var(--cobalt); color: var(--rose); padding: 72px var(--marge) calc(40px + env(safe-area-inset-bottom)); display: grid; gap: 32px; justify-items: start; }
+.pied { background: var(--cobalt); color: var(--rose); padding: 72px var(--marge) 0; display: grid; gap: 32px; justify-items: start; }
 .pied figure { rotate: -3deg; }
 .pied img { display: block; width: min(64vw, 300px); height: auto; border-radius: 22px 26px 20px 28px; }
 .pied h2 { font-size: clamp(2.25rem, 9.5vw, 4rem); }
 .pied p { margin: 14px 0 22px; max-width: 34ch; }
 .pied .bouton { background: var(--rose); color: var(--cobalt); }
 .grand-logo { width: 100%; height: min(112vw, 560px); margin-top: 24px; }
+
+/* ---------- Signature ---------- */
+.signature { position: relative; grid-column: 1 / -1; justify-self: stretch; margin: 8px calc(var(--marge) * -1) 0; padding: clamp(130px, 17vw, 220px) var(--marge) calc(28px + env(safe-area-inset-bottom)); background: var(--rose); color: var(--cobalt); text-align: center; }
+.signature .coulure { --fond: var(--cobalt); --coule: 1; top: -3px; left: 0; margin: 0; }
+.signature p { max-width: none; margin: 0; }
+.signature .amour { font: 400 clamp(1.75rem, 8vw, 3.75rem)/1.15 var(--titre); text-wrap: balance; }
+.coeur { display: inline-block; width: 1.05em; height: .97em; vertical-align: -.14em; animation: bat 1.3s steps(9) infinite; }
+@keyframes bat { 0%, 45%, 100% { transform: none; } 12% { transform: scale(1.22, 1.12) rotate(-5deg); } 22% { transform: scale(.95, 1); } 32% { transform: scale(1.14, 1.2) rotate(4deg); } }
+.signature .droits { margin-top: 22px; font-size: 1rem; }
 
 /* ---------- Grand écran ---------- */
 @media (min-width: 900px) {
